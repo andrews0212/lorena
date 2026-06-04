@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para ti, Lorena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 50% 0%, #001540 0%, #030d28 55%, #020810 100%);
+            color: #e8f4ff;
+            overflow-x: hidden;
+        }
+
+        #starfield {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px 90px;
+            gap: 55px;
+        }
+
+        /* ─── TITLE ───────────────────────────────────────────── */
+        .title {
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(2.8rem, 10vw, 5.8rem);
+            line-height: 1.15;
+            text-align: center;
+            background: linear-gradient(135deg,
+                #5bc8ff 0%,
+                #ffffff 30%,
+                #ff4422 60%,
+                #5bc8ff 100%);
+            background-size: 280% 280%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 28px rgba(80, 160, 255, 0.6));
+            animation:
+                title-enter 1.3s cubic-bezier(0.22, 1, 0.36, 1) both,
+                shimmer 6s ease-in-out 1.3s infinite;
+        }
+
+        @keyframes title-enter {
+            from {
+                opacity: 0;
+                transform: translateY(-55px) scale(0.82);
+                filter: drop-shadow(0 0 0 rgba(80, 160, 255, 0));
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: drop-shadow(0 0 28px rgba(80, 160, 255, 0.6));
+            }
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50%       { background-position: 100% 50%; }
+        }
+
+        /* ─── FLOWER SCENE ────────────────────────────────────── */
+        .flower-scene {
+            position: relative;
+            width: 220px;
+            height: 325px;
+            flex-shrink: 0;
+        }
+
+        /* ─── STEM ────────────────────────────────────────────── */
+        .stem {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 8px;
+            height: 0;
+            background: linear-gradient(to top, #1a5c0e, #48b535, #66db50);
+            border-radius: 4px;
+            animation: stem-grow 1.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.6s forwards;
+        }
+
+        @keyframes stem-grow {
+            to { height: 235px; }
+        }
+
+        /* ─── LEAVES ──────────────────────────────────────────── */
+        .leaf {
+            position: absolute;
+            width: 62px;
+            height: 22px;
+            border-radius: 50%;
+        }
+
+        .leaf-left {
+            bottom: 108px;
+            right: calc(50% + 4px);
+            background: linear-gradient(135deg, #257318, #66db50);
+            transform-origin: right center;
+            transform: rotate(-32deg) scaleX(0);
+            animation: leaf-left-grow 0.7s ease-out 2.4s forwards;
+        }
+
+        @keyframes leaf-left-grow {
+            to { transform: rotate(-32deg) scaleX(1); }
+        }
+
+        .leaf-right {
+            bottom: 158px;
+            left: calc(50% + 4px);
+            background: linear-gradient(225deg, #257318, #66db50);
+            transform-origin: left center;
+            transform: rotate(32deg) scaleX(0);
+            animation: leaf-right-grow 0.7s ease-out 2.75s forwards;
+        }
+
+        @keyframes leaf-right-grow {
+            to { transform: rotate(32deg) scaleX(1); }
+        }
+
+        /* ─── FLOWER HEAD ─────────────────────────────────────── */
+        .flower-head {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 180px;
+            height: 180px;
+            transform: translateX(-50%);
+        }
+
+        /*
+         * Flower center at (90, 90) in flower-head coords.
+         * Stem grows to 235px → stem top at 325-235 = 90px from top = flower center. ✓
+         *
+         * Petal: 42×68px ellipse, bottom-center at flower center.
+         *   left = 90-21 = 69px
+         *   top  = 90-68 = 22px
+         *   transform-origin: 21px 68px  (maps to point 90,90 in flower-head)
+         */
+
+        /* ─── PETALS ──────────────────────────────────────────── */
+        .petal {
+            position: absolute;
+            width: 42px;
+            height: 68px;
+            left: 69px;
+            top: 22px;
+            border-radius: 50%;
+            transform-origin: 21px 68px;
+            transform: rotate(calc(var(--n) * 45deg)) scaleY(0);
+            background: radial-gradient(ellipse at 50% 18%,
+                #ffbbaa 0%,
+                #ff2200 42%,
+                #880000 100%);
+            box-shadow: 0 0 14px rgba(220, 30, 0, 0.45);
+            animation: petal-open 0.55s cubic-bezier(0.34, 1.56, 0.64, 1)
+                       calc(3.1s + var(--n) * 0.09s) forwards;
+        }
+
+        @keyframes petal-open {
+            to { transform: rotate(calc(var(--n) * 45deg)) scaleY(1); }
+        }
+
+        /* ─── FLOWER CENTER ───────────────────────────────────── */
+        .flower-center {
+            position: absolute;
+            width: 46px;
+            height: 46px;
+            left: calc(50% - 23px);
+            top: calc(50% - 23px);
+            border-radius: 50%;
+            background: radial-gradient(circle at 38% 32%,
+                #fffab0 0%,
+                #ffb700 45%,
+                #e07000 100%);
+            box-shadow:
+                0 0 18px rgba(255, 180, 0, 0.9),
+                0 0 45px rgba(200, 60, 0, 0.5),
+                inset 0 0 10px rgba(255, 255, 180, 0.5);
+            transform: scale(0);
+            animation: center-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 3.85s forwards;
+        }
+
+        .flower-center::after {
+            content: '';
+            position: absolute;
+            inset: 8px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 38% 28%,
+                rgba(255,255,200,0.75) 0%,
+                transparent 68%);
+        }
+
+        @keyframes center-pop {
+            to { transform: scale(1); }
+        }
+
+        /* ─── GLOW RING ───────────────────────────────────────── */
+        .glow-ring {
+            position: absolute;
+            width: 195px;
+            height: 195px;
+            left: calc(50% - 97.5px);
+            top: calc(50% - 97.5px);
+            border-radius: 50%;
+            border: 1.5px solid rgba(220, 40, 0, 0);
+            transform: scale(0);
+            animation:
+                ring-appear 0.6s ease-out 4.1s forwards,
+                ring-pulse  3.5s ease-in-out 4.7s infinite;
+        }
+
+        @keyframes ring-appear {
+            to {
+                transform: scale(1);
+                border-color: rgba(220, 40, 0, 0.35);
+                box-shadow:
+                    0 0 25px rgba(200, 30, 0, 0.25),
+                    inset 0 0 25px rgba(80, 160, 255, 0.1);
+            }
+        }
+
+        @keyframes ring-pulse {
+            0%, 100% {
+                box-shadow: 0 0 22px rgba(200, 30, 0, 0.22);
+                border-color: rgba(220, 40, 0, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 50px rgba(80, 160, 255, 0.35);
+                border-color: rgba(80, 180, 255, 0.45);
+            }
+        }
+
+        /* ─── POEM SECTION ────────────────────────────────────── */
+        .poem-section {
+            max-width: 560px;
+            width: 100%;
+            text-align: center;
+            opacity: 0;
+            animation: poem-rise 2s ease-out 4.5s forwards;
+        }
+
+        @keyframes poem-rise {
+            from {
+                opacity: 0;
+                transform: translateY(45px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .poem {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+            line-height: 2.1;
+            color: #ddeeff;
+            text-shadow: 0 0 22px rgba(80, 160, 255, 0.18);
+        }
+
+        .poem p + p {
+            margin-top: 0.2em;
+        }
+
+        .divider {
+            margin: 1.5em auto;
+            width: 70px;
+            height: 1px;
+            background: linear-gradient(to right,
+                transparent,
+                rgba(90, 180, 255, 0.65),
+                rgba(220, 50, 0, 0.5),
+                transparent);
+        }
+
+        .signature {
+            margin-top: 2.2em;
+            font-family: 'Dancing Script', cursive;
+            font-size: clamp(1.1rem, 3.5vw, 1.65rem);
+            background: linear-gradient(90deg, #5bc8ff, #ffffff, #ff4422);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 12px rgba(80, 160, 255, 0.45));
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<div class="page">
+
+    <h1 class="title">Para ti,<br>Lorena</h1>
+
+    <div class="flower-scene">
+        <div class="stem"></div>
+        <div class="leaf leaf-left"></div>
+        <div class="leaf leaf-right"></div>
+        <div class="flower-head">
+            <div class="petal" style="--n:0"></div>
+            <div class="petal" style="--n:1"></div>
+            <div class="petal" style="--n:2"></div>
+            <div class="petal" style="--n:3"></div>
+            <div class="petal" style="--n:4"></div>
+            <div class="petal" style="--n:5"></div>
+            <div class="petal" style="--n:6"></div>
+            <div class="petal" style="--n:7"></div>
+            <div class="glow-ring"></div>
+            <div class="flower-center"></div>
+        </div>
+    </div>
+
+    <section class="poem-section">
+        <div class="poem">
+            <p>
+                Lorena guarda en sus ojos<br>
+                el azul sereno del cielo,<br>
+                como una mañana tranquila<br>
+                que despierta sin desvelo.
+            </p>
+            <div class="divider"></div>
+            <p>
+                Le gustan los hibiscos rojos,<br>
+                sus pétalos de suave fuego,<br>
+                que bailan con la brisa tibia<br>
+                como un secreto entre los vientos.
+            </p>
+            <div class="divider"></div>
+            <p>
+                Cuando sonríe, el día florece,<br>
+                y el horizonte parece cantar;<br>
+                el cielo viste su mejor azul<br>
+                solo para verla pasar.
+            </p>
+            <div class="divider"></div>
+            <p>
+                Entre hibiscos y nubes claras,<br>
+                camina dejando luz y armonía;<br>
+                como una flor que nunca se marchita,<br>
+                como un cielo que inspira poesía.
+            </p>
+            <div class="divider"></div>
+            <p>
+                Lorena, jardín de colores,<br>
+                de calma, belleza y emoción,<br>
+                llevas el azul y las flores<br>
+                floreciendo en el corazón.
+            </p>
+        </div>
+        <p class="signature">~ Con todo mi corazón 🌺💙 ~</p>
+    </section>
+
+</div>
+
+<script>
+    /* ── Starfield ─────────────────────────────────────────────── */
+    const canvas = document.getElementById('starfield');
+    const ctx    = canvas.getContext('2d');
+    let W, H, stars = [];
+
+    function initStars() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+        stars = Array.from({ length: 240 }, () => ({
+            x:     Math.random() * W,
+            y:     Math.random() * H,
+            r:     Math.random() * 1.4 + 0.3,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.25 + Math.random() * 0.75,
+        }));
+    }
+
+    function drawStars(ts) {
+        const t = ts * 0.001;
+        ctx.clearRect(0, 0, W, H);
+        for (const s of stars) {
+            const alpha = 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(200, 230, 255, ${alpha.toFixed(2)})`;
+            ctx.fill();
+        }
+        requestAnimationFrame(drawStars);
+    }
+
+    initStars();
+    window.addEventListener('resize', initStars);
+    requestAnimationFrame(drawStars);
+
+    /* ── Falling petals ────────────────────────────────────────── */
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fall-petal {
+            0%   { transform: translateY(0)      rotate(0deg)   translateX(0);     opacity: 0; }
+            8%   { opacity: 0.75; }
+            92%  { opacity: 0.35; }
+            100% { transform: translateY(108vh)  rotate(560deg) translateX(35px);  opacity: 0; }
+        }
+        .fp {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            animation: fall-petal var(--d) linear var(--dl) infinite;
+        }
+    `;
+    document.head.appendChild(style);
+
+    const palette = ['#ff3300', '#ff5533', '#cc1100', '#ff6644', '#dd2200', '#ff8866'];
+    for (let i = 0; i < 18; i++) {
+        const el = document.createElement('div');
+        el.className = 'fp';
+        const sz = 7 + Math.random() * 11;
+        el.style.cssText = `
+            left:${Math.random()*100}vw;
+            top:-20px;
+            width:${sz}px;
+            height:${sz * 1.55}px;
+            background:${palette[Math.floor(Math.random()*palette.length)]};
+            opacity:0;
+            --d:${7 + Math.random()*9}s;
+            --dl:${Math.random()*14}s;
+        `;
+        document.body.appendChild(el);
+    }
+</script>
+
+</body>
+</html>
